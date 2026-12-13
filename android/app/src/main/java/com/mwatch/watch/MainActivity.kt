@@ -35,6 +35,11 @@ class MainActivity : ComponentActivity() {
 
         LocationPollService.start(this)
 
+        val autoSendLocation = intent?.getBooleanExtra(EXTRA_SEND_LOCATION, false) == true
+        if (autoSendLocation) {
+            intent?.removeExtra(EXTRA_SEND_LOCATION)
+        }
+
         intent?.getStringExtra(EXTRA_CALL_NUMBER)?.let { number ->
             intent.removeExtra(EXTRA_CALL_NUMBER)
             callNumber(number)
@@ -42,7 +47,12 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                var status by remember { mutableStateOf("Auto : ${BuildConfig.RINGS_BEFORE_ANSWER} sonneries") }
+                var status by remember {
+                    mutableStateOf(
+                        if (autoSendLocation) "Envoi de la position…"
+                        else "Auto : ${BuildConfig.RINGS_BEFORE_ANSWER} sonneries"
+                    )
+                }
 
                 val permissionLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
@@ -59,23 +69,29 @@ class MainActivity : ComponentActivity() {
                             Manifest.permission.ACCESS_COARSE_LOCATION
                         )
                     )
+                    if (autoSendLocation) {
+                        LocationReporter.sendCurrentLocation(this@MainActivity) { msg ->
+                            runOnUiThread { status = msg }
+                        }
+                    }
                 }
 
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // Bouton principal URGENCE (rouge haute visibilité + photo Joseph)
                     Button(
                         onClick = { callNumber(BuildConfig.GUARDIAN_NUMBER) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
+                            .height(54.dp),
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color(0xFF16A34A),
+                            backgroundColor = Color(0xFFDC2626),
                             contentColor = Color.White
                         )
                     ) {
@@ -94,13 +110,14 @@ class MainActivity : ComponentActivity() {
                             Spacer(modifier = Modifier.width(8.dp))
                             Column(horizontalAlignment = Alignment.Start) {
                                 Text(
-                                    text = "JOSEPH",
-                                    fontSize = 14.sp,
+                                    text = "🚨 URGENCE JOSEPH",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "06 63 14 42 69",
-                                    fontSize = 9.sp
+                                    fontSize = 9.sp,
+                                    color = Color(0xFFFEE2E2)
                                 )
                             }
                         }
@@ -108,11 +125,12 @@ class MainActivity : ComponentActivity() {
 
                     Spacer(modifier = Modifier.height(6.dp))
 
+                    // Contact secondaire : Bureau
                     Button(
                         onClick = { callNumber(BuildConfig.OFFICE_NUMBER) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp),
+                            .height(40.dp),
                         colors = ButtonDefaults.buttonColors(
                             backgroundColor = Color(0xFF2563EB),
                             contentColor = Color.White
@@ -120,19 +138,20 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "BUREAU",
-                                fontSize = 14.sp,
+                                text = "📞 BUREAU",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "06 99 94 51 52",
-                                fontSize = 10.sp
+                                fontSize = 9.sp
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
+                    // Menu Localisation bien séparé
                     Button(
                         onClick = {
                             status = "Localisation…"
@@ -141,14 +160,18 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         modifier = Modifier
-                            .fillMaxWidth(0.88f)
-                            .height(34.dp),
+                            .fillMaxWidth(0.92f)
+                            .height(36.dp),
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color(0xFF0284C7),
+                            backgroundColor = Color(0xFF0F766E),
                             contentColor = Color.White
                         )
                     ) {
-                        Text(text = "Envoyer position", fontSize = 11.sp)
+                        Text(
+                            text = "📍 ENVOYER POSITION",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(3.dp))
@@ -173,5 +196,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_CALL_NUMBER = "call_number"
+        const val EXTRA_SEND_LOCATION = "send_location"
     }
 }

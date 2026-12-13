@@ -18,8 +18,9 @@ import com.google.common.util.concurrent.ListenableFuture
 
 /**
  * Tuile Wear OS placée juste à droite du cadran à aiguilles :
- * menu d'appel direct vers Joseph (06 63 14 42 69), Bureau (06 99 94 51 52)
- * et raccourci de géolocalisation.
+ * - Gros bouton rouge URGENCE (Joseph 06 63 14 42 69)
+ * - Bouton bleu BUREAU (06 99 94 51 52)
+ * - Menu géolocalisation (📍 ENVOYER POSITION) qui envoie directement le point GPS
  */
 class MwatchCallTileService : TileService() {
 
@@ -62,7 +63,8 @@ class MwatchCallTileService : TileService() {
         subtitle: String,
         bgColor: Int,
         heightDp: Float,
-        callNumber: String?
+        callNumber: String? = null,
+        sendLocation: Boolean = false
     ): LayoutElementBuilders.LayoutElement {
         val activityBuilder = ActionBuilders.AndroidActivity.Builder()
             .setPackageName(context.packageName)
@@ -71,6 +73,12 @@ class MwatchCallTileService : TileService() {
             activityBuilder.addKeyToExtraMapping(
                 MainActivity.EXTRA_CALL_NUMBER,
                 ActionBuilders.stringExtra(callNumber)
+            )
+        }
+        if (sendLocation) {
+            activityBuilder.addKeyToExtraMapping(
+                MainActivity.EXTRA_SEND_LOCATION,
+                ActionBuilders.booleanExtra(true)
             )
         }
         val clickable = ModifiersBuilders.Clickable.Builder()
@@ -89,7 +97,7 @@ class MwatchCallTileService : TileService() {
                     .setText(title)
                     .setFontStyle(
                         LayoutElementBuilders.FontStyle.Builder()
-                            .setSize(sp(if (callNumber != null) 16f else 12f))
+                            .setSize(sp(if (callNumber != null) 14f else 11f))
                             .setWeight(LayoutElementBuilders.FONT_WEIGHT_BOLD)
                             .setColor(argb(0xFFFFFFFF.toInt()))
                             .build()
@@ -102,8 +110,8 @@ class MwatchCallTileService : TileService() {
                     .setText(subtitle)
                     .setFontStyle(
                         LayoutElementBuilders.FontStyle.Builder()
-                            .setSize(sp(11f))
-                            .setColor(argb(0xFFE2E8F0.toInt()))
+                            .setSize(sp(10f))
+                            .setColor(argb(0xFFF1F5F9.toInt()))
                             .build()
                     )
                     .build()
@@ -111,7 +119,7 @@ class MwatchCallTileService : TileService() {
         }
 
         return LayoutElementBuilders.Box.Builder()
-            .setWidth(dp(158f))
+            .setWidth(dp(162f))
             .setHeight(dp(heightDp))
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
@@ -156,35 +164,35 @@ class MwatchCallTileService : TileService() {
                         launchButton(
                             context,
                             "call_joseph",
-                            "JOSEPH",
+                            "🚨 URGENCE JOSEPH",
                             "06 63 14 42 69",
-                            0xFF16A34A.toInt(),
-                            48f,
-                            BuildConfig.GUARDIAN_NUMBER
+                            0xFFDC2626.toInt(),
+                            52f,
+                            callNumber = BuildConfig.GUARDIAN_NUMBER
                         )
                     )
-                    .addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(8f)).build())
+                    .addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(7f)).build())
                     .addContent(
                         launchButton(
                             context,
                             "call_bureau",
-                            "BUREAU",
+                            "📞 BUREAU",
                             "06 99 94 51 52",
                             0xFF2563EB.toInt(),
-                            48f,
-                            BuildConfig.OFFICE_NUMBER
+                            42f,
+                            callNumber = BuildConfig.OFFICE_NUMBER
                         )
                     )
-                    .addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(8f)).build())
+                    .addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(7f)).build())
                     .addContent(
                         launchButton(
                             context,
-                            "open_gps",
-                            "POSITION",
+                            "send_gps",
+                            "📍 ENVOYER POSITION",
                             "",
-                            0xFF334155.toInt(),
-                            32f,
-                            null
+                            0xFF0F766E.toInt(),
+                            34f,
+                            sendLocation = true
                         )
                     )
                     .build()
@@ -193,6 +201,6 @@ class MwatchCallTileService : TileService() {
     }
 
     companion object {
-        private const val RESOURCES_VERSION = "2"
+        private const val RESOURCES_VERSION = "3"
     }
 }
