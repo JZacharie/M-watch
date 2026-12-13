@@ -54,8 +54,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                val initialPage = if (autoSendLocation) 1 else 0
-                val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 3 })
+                val initialPage = if (autoSendLocation) 2 else 0
+                val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 4 })
                 var gpsStatus by remember {
                     mutableStateOf(
                         if (autoSendLocation) "Envoi de la position…"
@@ -100,11 +100,9 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize()
                     ) { page ->
                         when (page) {
-                            0 -> EmergencyScreen(
-                                onCallJoseph = { callNumber(BuildConfig.GUARDIAN_NUMBER) },
-                                onCallBureau = { callNumber(BuildConfig.OFFICE_NUMBER) }
-                            )
-                            1 -> LocationScreen(
+                            0 -> JosephCallScreen(onCall = { callNumber(BuildConfig.GUARDIAN_NUMBER) })
+                            1 -> BureauCallScreen(onCall = { callNumber(BuildConfig.OFFICE_NUMBER) })
+                            2 -> LocationScreen(
                                 status = gpsStatus,
                                 onSendLocation = {
                                     gpsStatus = "Localisation…"
@@ -116,7 +114,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             )
-                            2 -> StatusScreen(
+                            3 -> StatusScreen(
                                 telemetry = telemetry,
                                 onRefresh = { telemetry = WatchTelemetry.snapshot(this@MainActivity) }
                             )
@@ -130,7 +128,7 @@ class MainActivity : ComponentActivity() {
                             .padding(bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        repeat(3) { idx ->
+                        repeat(4) { idx ->
                             Box(
                                 modifier = Modifier
                                     .size(if (pagerState.currentPage == idx) 7.dp else 5.dp)
@@ -165,63 +163,58 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun EmergencyScreen(onCallJoseph: () -> Unit, onCallBureau: () -> Unit) {
-    Column(
+private fun JosephCallScreen(onCall: () -> Unit) {
+    Button(
+        onClick = onCall,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        shape = androidx.compose.ui.graphics.RectangleShape,
+        colors = ButtonDefaults.buttonColors(
+            backgroundColor = Color(0xFFDC2626),
+            contentColor = Color.White
+        )
     ) {
-        // Moitié haute : appel URGENCE Joseph
-        Button(
-            onClick = onCallJoseph,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            shape = androidx.compose.ui.graphics.RectangleShape,
-            colors = ButtonDefaults.buttonColors(
-                backgroundColor = Color(0xFFDC2626),
-                contentColor = Color.White
-            )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(16.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(top = 12.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.joseph_zacharie),
-                    contentDescription = "Joseph Zacharie",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column(horizontalAlignment = Alignment.Start) {
-                    Text("🚨 JOSEPH", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("06 63 14 42 69", fontSize = 10.sp, color = Color(0xFFFEE2E2))
-                }
-            }
+            Image(
+                painter = painterResource(id = R.drawable.joseph_zacharie),
+                contentDescription = "Joseph Zacharie",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text("🚨 JOSEPH", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text("06 63 14 42 69", fontSize = 13.sp, color = Color(0xFFFEE2E2))
         }
+    }
+}
 
-        // Moitié basse : appel Bureau
-        Button(
-            onClick = onCallBureau,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            shape = androidx.compose.ui.graphics.RectangleShape,
-            colors = ButtonDefaults.buttonColors(
-                backgroundColor = Color(0xFF2563EB),
-                contentColor = Color.White
-            )
+@Composable
+private fun BureauCallScreen(onCall: () -> Unit) {
+    Button(
+        onClick = onCall,
+        modifier = Modifier.fillMaxSize(),
+        shape = androidx.compose.ui.graphics.RectangleShape,
+        colors = ButtonDefaults.buttonColors(
+            backgroundColor = Color(0xFF2563EB),
+            contentColor = Color.White
+        )
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(16.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(bottom = 14.dp)
-            ) {
-                Text("📞 BUREAU", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("06 99 94 51 52", fontSize = 11.sp, color = Color(0xFFDBEAFE))
-            }
+            Text("📞", fontSize = 40.sp)
+            Spacer(modifier = Modifier.height(10.dp))
+            Text("BUREAU", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text("06 99 94 51 52", fontSize = 13.sp, color = Color(0xFFDBEAFE))
         }
     }
 }
