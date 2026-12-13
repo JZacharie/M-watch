@@ -14,33 +14,40 @@ import android.util.Log
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Calendar
 import java.util.concurrent.Executors
 
 /**
- * Service léger en premier plan : interroge régulièrement GET /api/location/poll
- * et renvoie immédiatement la position GPS dès qu'une demande "Localiser maintenant"
- * est déclenchée depuis https://mwatch.p.zacharie.org.
+ * Service en premier plan économe en batterie :
+ * - Vérifie GET /api/location/poll toutes les 15 s (demande à la demande).
+ * - Pousse automatiquement la localisation + télémétrie toutes les 5 minutes
+ *   durant la journée (07:00 → 22:00), et se met en pause la nuit pour l'autonomie.
  */
 class LocationPollService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private var running = false
+    private var lastPeriodicPushMs = 0L
 
     private val pollTask = object : Runnable {
         override fun run() {
             if (!running) return
-            executor.execute { checkPollOnce() }
+            executor.execute {
+                checkPollOnce()
+                maybePushPeriodic()
+            }
             handler.postDelayed(this, POLL_INTERVAL_MS)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        WatchTelemetry.registerPassiveSensors(this)
         startForeground(NOTIFICATION_ID, buildNotification())
         running = true
         handler.post(pollTask)
-        Log.i(TAG, "LocationPollService démarré (intervalle ${POLL_INTERVAL_MS}ms)")
+        Log.i(TAG, "LocationPollService démarré (poll ${POLL_INTERVAL_MS}ms, auto ${DAY_PUSH_INTERVAL_MS}ms 07h-22h)")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -56,6 +63,22 @@ class LocationPollService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun isDaytime(): Boolean {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        return hour in DAY_START_HOUR until DAY_END_HOUR
+    }
+
+    private fun maybePushPeriodic() {
+        if (!isDaytime()) return
+        val now = System.currentTimeMillis()
+        if (now - lastPeriodicPushMs < DAY_PUSH_INTERVAL_MS) return
+        lastPeriodicPushMs = now
+        Log.i(TAG, "Envoi périodique (5 min journée) de la localisation + capteurs")
+        LocationReporter.sendCurrentLocation(applicationContext) { msg ->
+            Log.i(TAG, "Résultat envoi périodique : $msg")
+        }
+    }
+
     private fun checkPollOnce() {
         try {
             val url = URL("${BuildConfig.API_BASE_URL}/api/location/poll")
@@ -69,6 +92,7 @@ class LocationPollService : Service() {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val json = JSONObject(body)
                 if (json.optBoolean("locate_requested", false)) {
+                    lastPeriodicPushMs = System.currentTimeMillis()
                     Log.i(TAG, "Demande de localisation reçue depuis le serveur !")
                     LocationReporter.sendCurrentLocation(applicationContext) { msg ->
                         Log.i(TAG, "Résultat localisation à la demande : $msg")
@@ -93,7 +117,7 @@ class LocationPollService : Service() {
         }
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("M-watch actif")
-            .setContentText("Appel & localisation prêts")
+            .setContentText("Suivi 5 min (07h–22h) & appels")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
             .build()
@@ -104,6 +128,9 @@ class LocationPollService : Service() {
         private const val CHANNEL_ID = "mwatch_poll"
         private const val NOTIFICATION_ID = 1001
         private const val POLL_INTERVAL_MS = 15_000L
+        private const val DAY_PUSH_INTERVAL_MS = 5 * 60_000L
+        private const val DAY_START_HOUR = 7
+        private const val DAY_END_HOUR = 22
 
         fun start(context: Context) {
             val intent = Intent(context, LocationPollService::class.java)

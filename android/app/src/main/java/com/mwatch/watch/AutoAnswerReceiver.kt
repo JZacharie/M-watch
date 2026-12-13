@@ -61,7 +61,10 @@ class AutoAnswerReceiver : BroadcastReceiver() {
             val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
             @Suppress("DEPRECATION")
             telecom.acceptRingingCall()
-            Log.i(TAG, "Appel décroché automatiquement.")
+            // Force l'audio sur le haut-parleur de la montre (jamais le téléphone)
+            CallAudioHelper.forceWatchSpeaker(context)
+            handler.postDelayed({ CallAudioHelper.forceWatchSpeaker(context) }, 1_200L)
+            Log.i(TAG, "Appel décroché automatiquement sur le haut-parleur de la montre.")
         } catch (e: SecurityException) {
             Log.e(TAG, "Permission ANSWER_PHONE_CALLS manquante", e)
         } catch (e: Exception) {

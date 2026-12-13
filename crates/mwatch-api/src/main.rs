@@ -299,6 +299,10 @@ const INDEX_HTML: &str = r#"<!doctype html>
       <div class="stat"><div class="label">Batterie</div><div class="val" id="battery">—</div></div>
       <div class="stat"><div class="label">Précision</div><div class="val" id="accuracy">—</div></div>
       <div class="stat"><div class="label">Dernière position</div><div class="val" id="updated">—</div></div>
+      <div class="stat"><div class="label">Réseau</div><div class="val" id="network">—</div></div>
+      <div class="stat"><div class="label">Portée au poignet</div><div class="val" id="worn">—</div></div>
+      <div class="stat"><div class="label">Temp. batterie</div><div class="val" id="temp">—</div></div>
+      <div class="stat"><div class="label">Pas</div><div class="val" id="steps">—</div></div>
     </div>
 
     <div class="card">
@@ -348,9 +352,14 @@ const INDEX_HTML: &str = r#"<!doctype html>
 
       if (data.latest_location) {
         const loc = data.latest_location;
-        document.getElementById('battery').textContent = loc.battery_pct != null ? loc.battery_pct + ' %' : '—';
+        const chargeIcon = loc.is_charging ? ' ⚡' : '';
+        document.getElementById('battery').textContent = loc.battery_pct != null ? loc.battery_pct + ' %' + chargeIcon : '—';
         document.getElementById('accuracy').textContent = loc.accuracy_m != null ? Math.round(loc.accuracy_m) + ' m' : '—';
         document.getElementById('updated').textContent = new Date(loc.recorded_at).toLocaleString('fr-FR');
+        document.getElementById('network').textContent = loc.network_type || '—';
+        document.getElementById('worn').textContent = loc.wear_detected == null ? '—' : (loc.wear_detected ? 'Oui' : 'Posée');
+        document.getElementById('temp').textContent = loc.battery_temp_c != null ? loc.battery_temp_c.toFixed(1) + ' °C' : '—';
+        document.getElementById('steps').textContent = loc.steps_today != null ? loc.steps_today.toLocaleString('fr-FR') : '—';
         const pos = [loc.lat, loc.lon];
         if (!marker) {
           marker = L.marker(pos).addTo(map);

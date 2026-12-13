@@ -92,7 +92,7 @@ impl AutoAnswerPolicy {
     }
 }
 
-/// Position GPS remontée par la montre.
+/// Position GPS et télémétrie légère remontées par la montre.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocationReport {
     pub lat: f64,
@@ -101,6 +101,16 @@ pub struct LocationReport {
     pub accuracy_m: Option<f32>,
     #[serde(default)]
     pub battery_pct: Option<u8>,
+    #[serde(default)]
+    pub is_charging: Option<bool>,
+    #[serde(default)]
+    pub battery_temp_c: Option<f32>,
+    #[serde(default)]
+    pub network_type: Option<String>,
+    #[serde(default)]
+    pub steps_today: Option<u32>,
+    #[serde(default)]
+    pub wear_detected: Option<bool>,
     #[serde(default = "default_source")]
     pub source: String,
     #[serde(default = "default_watch_number")]
