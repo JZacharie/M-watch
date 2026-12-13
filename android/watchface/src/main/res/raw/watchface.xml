@@ -1,48 +1,57 @@
 <WatchFace width="450" height="450">
     <Scene backgroundColor="#FF000000">
-        <!-- Heure principale (OLED noir pur pour autonomie maximale) -->
-        <DigitalClock x="25" y="75" width="400" height="115">
-            <TimeText
-                x="0"
-                y="0"
-                width="400"
-                height="115"
-                format="HH:mm"
-                hourFormat="SYNC_TO_DEVICE"
-                align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" color="#FFFFFFFF" />
-            </TimeText>
-        </DigitalClock>
-
-        <!-- Date courte -->
-        <PartText x="50" y="192" width="350" height="42">
-            <Variant mode="AMBIENT" target="alpha" value="160" />
-            <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="26" weight="NORMAL" color="#FF94A3B8">
-                    <Template>%s<Parameter expression="[DAY_OF_WEEK_S] [DAY] [MONTH_S]" /></Template>
-                </Font>
-            </Text>
-        </PartText>
-
-        <!-- Gros bouton vert APPELER (masqué en mode ambient) -->
-        <Group name="call_button" x="85" y="262" width="280" height="112">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <Launch target="com.mwatch.watch" />
-            <PartDraw x="0" y="0" width="280" height="112">
-                <RoundRectangle x="0" y="0" width="280" height="112" cornerRadiusX="56" cornerRadiusY="56">
-                    <Fill color="#FF16A34A" />
-                </RoundRectangle>
+        <!-- Cadran analogique minimaliste à aiguilles sur fond noir OLED pur -->
+        <AnalogClock x="0" y="0" width="450" height="450">
+            <!-- Repères discrets des 12 heures -->
+            <PartDraw x="0" y="0" width="450" height="450">
+                <Line startX="225" startY="22" endX="225" endY="44">
+                    <Stroke color="#FFFFFFFF" thickness="6" cap="ROUND" />
+                </Line>
+                <Line startX="225" startY="406" endX="225" endY="428">
+                    <Stroke color="#FFFFFFFF" thickness="6" cap="ROUND" />
+                </Line>
+                <Line startX="22" startY="225" endX="44" endY="225">
+                    <Stroke color="#FFFFFFFF" thickness="6" cap="ROUND" />
+                </Line>
+                <Line startX="406" startY="225" endX="428" endY="225">
+                    <Stroke color="#FFFFFFFF" thickness="6" cap="ROUND" />
+                </Line>
             </PartDraw>
-            <PartText x="0" y="20" width="280" height="48">
-                <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="36" weight="BOLD" color="#FFFFFFFF">APPELER</Font>
-                </Text>
-            </PartText>
-            <PartText x="0" y="68" width="280" height="30">
-                <Text align="CENTER">
-                    <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#FFE2E8F0">Joseph · Bureau</Font>
-                </Text>
-            </PartText>
-        </Group>
+
+            <!-- Aiguille des heures -->
+            <HourHand x="225" y="225" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <PartDraw x="0" y="0" width="450" height="450">
+                    <Line startX="225" startY="225" endX="225" endY="112">
+                        <Stroke color="#FFFFFFFF" thickness="12" cap="ROUND" />
+                    </Line>
+                </PartDraw>
+            </HourHand>
+
+            <!-- Aiguille des minutes -->
+            <MinuteHand x="225" y="225" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <PartDraw x="0" y="0" width="450" height="450">
+                    <Line startX="225" startY="225" endX="225" endY="58">
+                        <Stroke color="#FFFFFFFF" thickness="8" cap="ROUND" />
+                    </Line>
+                </PartDraw>
+            </MinuteHand>
+
+            <!-- Aiguille des secondes (masquée en mode veille/ambient pour économiser la batterie) -->
+            <SecondHand x="225" y="225" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <PartDraw x="0" y="0" width="450" height="450">
+                    <Line startX="225" startY="255" endX="225" endY="48">
+                        <Stroke color="#FFEF4444" thickness="3" cap="ROUND" />
+                    </Line>
+                </PartDraw>
+            </SecondHand>
+
+            <!-- Point central -->
+            <PartDraw x="213" y="213" width="24" height="24">
+                <Ellipse x="0" y="0" width="24" height="24">
+                    <Fill color="#FFFFFFFF" />
+                </Ellipse>
+            </PartDraw>
+        </AnalogClock>
     </Scene>
 </WatchFace>

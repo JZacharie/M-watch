@@ -33,6 +33,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        intent?.getStringExtra(EXTRA_CALL_NUMBER)?.let { number ->
+            intent.removeExtra(EXTRA_CALL_NUMBER)
+            callNumber(number)
+        }
+
         setContent {
             MaterialTheme {
                 var status by remember { mutableStateOf("Auto : ${BuildConfig.RINGS_BEFORE_ANSWER} sonneries") }
@@ -162,5 +167,9 @@ class MainActivity : ComponentActivity() {
             data = Uri.parse("tel:$phoneNumber")
         }
         startActivity(intent)
+    }
+
+    companion object {
+        const val EXTRA_CALL_NUMBER = "call_number"
     }
 }
