@@ -1,0 +1,48 @@
+<WatchFace width="450" height="450">
+    <Scene backgroundColor="#FF000000">
+        <!-- Heure principale (OLED noir pur pour autonomie maximale) -->
+        <DigitalClock x="25" y="75" width="400" height="115">
+            <TimeText
+                x="0"
+                y="0"
+                width="400"
+                height="115"
+                format="HH:mm"
+                hourFormat="SYNC_TO_DEVICE"
+                align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" color="#FFFFFFFF" />
+            </TimeText>
+        </DigitalClock>
+
+        <!-- Date courte -->
+        <PartText x="50" y="192" width="350" height="42">
+            <Variant mode="AMBIENT" target="alpha" value="160" />
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="26" weight="NORMAL" color="#FF94A3B8">
+                    <Template>%s<Parameter expression="[DAY_OF_WEEK_S] [DAY] [MONTH_S]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Gros bouton vert APPELER (masqué en mode ambient) -->
+        <Group name="call_button" x="85" y="262" width="280" height="112">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Launch target="com.mwatch.watch" />
+            <PartDraw x="0" y="0" width="280" height="112">
+                <RoundRectangle x="0" y="0" width="280" height="112" cornerRadiusX="56" cornerRadiusY="56">
+                    <Fill color="#FF16A34A" />
+                </RoundRectangle>
+            </PartDraw>
+            <PartText x="0" y="20" width="280" height="48">
+                <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="36" weight="BOLD" color="#FFFFFFFF">APPELER</Font>
+                </Text>
+            </PartText>
+            <PartText x="0" y="68" width="280" height="30">
+                <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#FFE2E8F0">Joseph · Bureau</Font>
+                </Text>
+            </PartText>
+        </Group>
+    </Scene>
+</WatchFace>

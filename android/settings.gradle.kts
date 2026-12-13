@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "M-watch"
 include(":app")
+include(":watchface")
