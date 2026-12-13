@@ -8,12 +8,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,37 +58,73 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black)
-                        .padding(12.dp),
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Button(
-                        onClick = { callGuardian() },
+                        onClick = { callNumber(BuildConfig.GUARDIAN_NUMBER) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp),
+                            .height(50.dp),
                         colors = ButtonDefaults.buttonColors(
                             backgroundColor = Color(0xFF16A34A),
                             contentColor = Color.White
                         )
                     ) {
-                        Text(
-                            text = "APPELER",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.joseph_zacharie),
+                                contentDescription = "Joseph Zacharie",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    text = "JOSEPH",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "06 63 14 42 69",
+                                    fontSize = 9.sp
+                                )
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    Text(
-                        text = BuildConfig.GUARDIAN_NUMBER,
-                        color = Color(0xFFCBD5E1),
-                        fontSize = 11.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    Button(
+                        onClick = { callNumber(BuildConfig.OFFICE_NUMBER) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            backgroundColor = Color(0xFF2563EB),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "BUREAU",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "06 99 94 51 52",
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Button(
                         onClick = {
@@ -93,8 +134,8 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .height(36.dp),
+                            .fillMaxWidth(0.88f)
+                            .height(34.dp),
                         colors = ButtonDefaults.buttonColors(
                             backgroundColor = Color(0xFF0284C7),
                             contentColor = Color.White
@@ -103,12 +144,12 @@ class MainActivity : ComponentActivity() {
                         Text(text = "Envoyer position", fontSize = 11.sp)
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
                         text = status,
                         color = Color(0xFF94A3B8),
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -116,9 +157,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun callGuardian() {
+    private fun callNumber(phoneNumber: String) {
         val intent = Intent(Intent.ACTION_CALL).apply {
-            data = Uri.parse("tel:${BuildConfig.GUARDIAN_NUMBER}")
+            data = Uri.parse("tel:$phoneNumber")
         }
         startActivity(intent)
     }

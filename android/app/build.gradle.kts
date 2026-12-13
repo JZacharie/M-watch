@@ -17,6 +17,7 @@ android {
 
         buildConfigField("String", "WATCH_NUMBER", "\"+33688163956\"")
         buildConfigField("String", "GUARDIAN_NUMBER", "\"+33663144269\"")
+        buildConfigField("String", "OFFICE_NUMBER", "\"+33699945152\"")
         buildConfigField("String", "API_BASE_URL", "\"https://mwatch.p.zacharie.org\"")
         buildConfigField("int", "RINGS_BEFORE_ANSWER", "4")
         buildConfigField("long", "RING_DURATION_MS", "3000L")

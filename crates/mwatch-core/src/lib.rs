@@ -8,8 +8,11 @@ use serde::{Deserialize, Serialize};
 /// Numéro eSIM de la montre de référence (Free Mobile).
 pub const DEFAULT_WATCH_NUMBER: &str = "+33688163956";
 
-/// Numéro principal de surveillance et d'appel (bouton SOS / liste blanche).
+/// Numéro principal de surveillance et d'appel (Joseph Zacharie).
 pub const DEFAULT_GUARDIAN_NUMBER: &str = "+33663144269";
+
+/// Numéro secondaire du bureau (appel rapide + liste blanche).
+pub const DEFAULT_OFFICE_NUMBER: &str = "+33699945152";
 
 /// Nombre de sonneries avant décrochage automatique par défaut.
 pub const DEFAULT_RINGS_BEFORE_ANSWER: u8 = 4;
@@ -69,7 +72,10 @@ impl Default for AutoAnswerPolicy {
             rings_before_answer: DEFAULT_RINGS_BEFORE_ANSWER,
             ring_duration_ms: DEFAULT_RING_DURATION_MS,
             primary_contact: DEFAULT_GUARDIAN_NUMBER.to_string(),
-            whitelist: vec![DEFAULT_GUARDIAN_NUMBER.to_string()],
+            whitelist: vec![
+                DEFAULT_GUARDIAN_NUMBER.to_string(),
+                DEFAULT_OFFICE_NUMBER.to_string(),
+            ],
         }
     }
 }
@@ -147,6 +153,8 @@ mod tests {
         let policy = AutoAnswerPolicy::default();
         assert!(policy.should_auto_answer("06 63 14 42 69"));
         assert!(policy.should_auto_answer("+33663144269"));
+        assert!(policy.should_auto_answer("06 99 94 51 52"));
+        assert!(policy.should_auto_answer("+33699945152"));
         assert!(!policy.should_auto_answer("06 00 00 00 00"));
         assert!(!policy.should_auto_answer(""));
     }

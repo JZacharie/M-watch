@@ -32,7 +32,10 @@ class AutoAnswerReceiver : BroadcastReceiver() {
         @Suppress("DEPRECATION")
         val incomingRaw = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER) ?: return
         val normalized = normalizePhoneNumber(incomingRaw)
-        val whitelist = setOf(normalizePhoneNumber(BuildConfig.GUARDIAN_NUMBER))
+        val whitelist = setOf(
+            normalizePhoneNumber(BuildConfig.GUARDIAN_NUMBER),
+            normalizePhoneNumber(BuildConfig.OFFICE_NUMBER)
+        )
 
         if (!whitelist.contains(normalized)) {
             Log.i(TAG, "Appel ignoré (hors liste blanche) : $normalized")
