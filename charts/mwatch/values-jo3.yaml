@@ -4,7 +4,7 @@ image:
   pullPolicy: Always
 
 podAnnotations:
-  mwatch.zacharie.org/image-publiee: "sha-774653e@sha256:3591665511aadba326eefdde3bb6636d5be52c9d7f9ad247585561b614827cf4"
+  mwatch.zacharie.org/image-publiee: "sha-5ea7446@sha256:3c764e4c41bff4b74a2aa1445f391f32ebc99029b94a19c6f8c61a2422d39883"
 
 env:
   MWATCH_NUMBER: "+33688163956"
