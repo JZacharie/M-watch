@@ -72,6 +72,11 @@ class LocationPollService : Service() {
         if (!isDaytime()) return
         val now = System.currentTimeMillis()
         if (now - lastPeriodicPushMs < DAY_PUSH_INTERVAL_MS) return
+        if (WatchTelemetry.snapshot(applicationContext).isCharging == true) {
+            lastPeriodicPushMs = now
+            Log.i(TAG, "Montre en charge : envoi périodique de localisation ignoré")
+            return
+        }
         lastPeriodicPushMs = now
         Log.i(TAG, "Envoi périodique (5 min journée) de la localisation + capteurs")
         LocationReporter.sendCurrentLocation(applicationContext) { msg ->
