@@ -1,12 +1,15 @@
 use std::{collections::VecDeque, net::SocketAddr, sync::Arc};
 
 use axum::{
-    extract::State,
-    http::{HeaderMap, StatusCode},
-    response::{Html, IntoResponse},
+    body::Body,
+    extract::{Request, State},
+    http::{header, HeaderMap, StatusCode},
+    middleware::{self, Next},
+    response::{Html, IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
+use base64::Engine;
 use chrono::{DateTime, Utc};
 use mwatch_core::{
     normalize_phone_number, AutoAnswerPolicy, DashboardSnapshot, LocationReport,
@@ -21,6 +24,7 @@ const MAX_HISTORY: usize = 200;
 struct AppState {
     watch_number: String,
     api_token: Option<String>,
+    basic_auth_header: Option<String>,
     locate_requested: bool,
     requested_at: Option<DateTime<Utc>>,
     history: VecDeque<LocationReport>,
@@ -43,25 +47,42 @@ async fn main() {
     let api_token = std::env::var("MWATCH_API_TOKEN")
         .ok()
         .filter(|s| !s.trim().is_empty());
+    let basic_auth_header = match (
+        std::env::var("MWATCH_AUTH_USER").ok().filter(|s| !s.is_empty()),
+        std::env::var("MWATCH_AUTH_PASS").ok().filter(|s| !s.is_empty()),
+    ) {
+        (Some(user), Some(pass)) => {
+            let encoded = base64::engine::general_purpose::STANDARD
+                .encode(format!("{user}:{pass}").as_bytes());
+            info!(user = %user, "HTTP Basic Auth enabled");
+            Some(format!("Basic {encoded}"))
+        }
+        _ => None,
+    };
 
     let state = Arc::new(RwLock::new(AppState {
         watch_number: normalize_phone_number(&watch_number),
         api_token,
+        basic_auth_header,
         locate_requested: false,
         requested_at: None,
         history: VecDeque::with_capacity(MAX_HISTORY),
         policy: AutoAnswerPolicy::default(),
     }));
 
-    let app = Router::new()
+    let protected = Router::new()
         .route("/", get(index_page))
-        .route("/healthz", get(healthz))
-        .route("/api/location", post(post_location))
         .route("/api/location/latest", get(get_latest_location))
         .route("/api/location/history", get(get_location_history))
         .route("/api/location/request", post(request_location))
-        .route("/api/location/poll", get(poll_watch))
         .route("/api/config", get(get_config).put(update_config))
+        .route_layer(middleware::from_fn_with_state(state.clone(), require_basic_auth));
+
+    let app = Router::new()
+        .route("/healthz", get(healthz))
+        .route("/api/location", post(post_location))
+        .route("/api/location/poll", get(poll_watch))
+        .merge(protected)
         .layer(CorsLayer::permissive())
         .with_state(state);
 
@@ -76,6 +97,33 @@ async fn main() {
         .await
         .expect("bind TCP port");
     axum::serve(listener, app).await.expect("serve HTTP");
+}
+
+async fn require_basic_auth(
+    State(state): State<SharedState>,
+    req: Request<Body>,
+    next: Next,
+) -> Response {
+    let expected = {
+        let guard = state.read().await;
+        guard.basic_auth_header.clone()
+    };
+    let Some(expected_header) = expected else {
+        return next.run(req).await;
+    };
+    let provided = req
+        .headers()
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok());
+    if provided == Some(expected_header.as_str()) {
+        next.run(req).await
+    } else {
+        Response::builder()
+            .status(StatusCode::UNAUTHORIZED)
+            .header(header::WWW_AUTHENTICATE, "Basic realm=\"M-watch\"")
+            .body(Body::from("Authentification requise"))
+            .unwrap()
+    }
 }
 
 fn check_token(headers: &HeaderMap, expected: &Option<String>) -> bool {

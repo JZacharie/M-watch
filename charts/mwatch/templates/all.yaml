@@ -16,10 +16,20 @@ spec:
       annotations:
         {{- toYaml .Values.podAnnotations | nindent 8 }}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
       containers:
         - name: mwatch
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
           ports:
             - name: http
               containerPort: 8080
@@ -28,6 +38,10 @@ spec:
               value: {{ .Values.env.MWATCH_NUMBER | quote }}
             - name: PORT
               value: {{ .Values.env.PORT | quote }}
+          envFrom:
+            - secretRef:
+                name: mwatch-auth
+                optional: true
           readinessProbe:
             httpGet:
               path: /healthz
@@ -61,8 +75,15 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: mwatch
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: tls-zacharie-org
   rules:
     - host: {{ .Values.ingress.host }}
       http:
