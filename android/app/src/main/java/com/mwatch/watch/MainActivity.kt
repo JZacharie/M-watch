@@ -33,6 +33,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        LocationPollService.start(this)
+
         intent?.getStringExtra(EXTRA_CALL_NUMBER)?.let { number ->
             intent.removeExtra(EXTRA_CALL_NUMBER)
             callNumber(number)

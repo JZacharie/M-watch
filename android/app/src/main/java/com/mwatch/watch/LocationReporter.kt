@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.location.Location
 import android.os.BatteryManager
 import android.util.Log
 import com.google.android.gms.location.LocationServices
@@ -24,20 +25,48 @@ object LocationReporter {
         val cts = CancellationTokenSource()
         fused.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.token)
             .addOnSuccessListener { loc ->
-                if (loc == null) {
-                    onResult("GPS indisponible")
-                    return@addOnSuccessListener
-                }
-                val battery = readBatteryPct(context)
-                executor.execute {
-                    val ok = postLocation(loc.latitude, loc.longitude, loc.accuracy, battery)
-                    onResult(if (ok) "Position envoyée" else "Erreur réseau")
+                if (loc != null) {
+                    upload(context, loc, "wearos-gps", onResult)
+                } else {
+                    // Fallback en intérieur : dernière position connue (Wi-Fi / réseau / GPS)
+                    fused.lastLocation
+                        .addOnSuccessListener { last ->
+                            if (last != null) {
+                                upload(context, last, "wearos-last-known", onResult)
+                            } else {
+                                onResult("GPS indisponible")
+                            }
+                        }
+                        .addOnFailureListener {
+                            onResult("GPS indisponible")
+                        }
                 }
             }
-            .addOnFailureListener {
-                Log.e(TAG, "Erreur GPS", it)
-                onResult("Erreur GPS")
+            .addOnFailureListener { err ->
+                Log.e(TAG, "Erreur GPS", err)
+                fused.lastLocation
+                    .addOnSuccessListener { last ->
+                        if (last != null) {
+                            upload(context, last, "wearos-last-known", onResult)
+                        } else {
+                            onResult("Erreur GPS")
+                        }
+                    }
+                    .addOnFailureListener { onResult("Erreur GPS") }
             }
+    }
+
+    private fun upload(
+        context: Context,
+        loc: Location,
+        source: String,
+        onResult: (String) -> Unit
+    ) {
+        val battery = readBatteryPct(context)
+        executor.execute {
+            val ok = postLocation(loc.latitude, loc.longitude, loc.accuracy, battery, source)
+            onResult(if (ok) "Position envoyée" else "Erreur réseau")
+        }
     }
 
     private fun readBatteryPct(context: Context): Int? {
@@ -49,7 +78,13 @@ object LocationReporter {
         return (level * 100) / scale
     }
 
-    private fun postLocation(lat: Double, lon: Double, accuracy: Float, battery: Int?): Boolean {
+    private fun postLocation(
+        lat: Double,
+        lon: Double,
+        accuracy: Float,
+        battery: Int?,
+        source: String
+    ): Boolean {
         return try {
             val url = URL("${BuildConfig.API_BASE_URL}/api/location")
             val conn = (url.openConnection() as HttpURLConnection).apply {
@@ -64,12 +99,13 @@ object LocationReporter {
                 put("lon", lon)
                 put("accuracy_m", accuracy)
                 if (battery != null) put("battery_pct", battery)
-                put("source", "wearos-gps")
+                put("source", source)
                 put("watch_number", BuildConfig.WATCH_NUMBER)
             }
             conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             val code = conn.responseCode
             conn.disconnect()
+            Log.i(TAG, "POST /api/location -> HTTP $code ($source)")
             code in 200..299
         } catch (e: Exception) {
             Log.e(TAG, "Échec envoi position", e)
