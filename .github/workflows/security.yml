@@ -14,7 +14,34 @@ permissions:
   security-events: write
   checks: write
 
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            rust:
+              - "Cargo.toml"
+              - "Cargo.lock"
+              - "crates/**"
+            infra:
+              - "Cargo.toml"
+              - "Cargo.lock"
+              - "crates/**"
+              - "deploy/Dockerfile"
+              - "charts/**"
+              - ".github/workflows/security.yml"
+
   gitleaks:
     name: Gitleaks (secret scan)
     runs-on: ubuntu-latest
@@ -29,6 +56,8 @@ jobs:
 
   cargo-audit:
     name: Cargo Audit (Rust CVEs)
+    needs: changes
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +67,8 @@ jobs:
 
   trivy:
     name: Trivy (filesystem & Dockerfile/Helm scan)
+    needs: changes
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.infra == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

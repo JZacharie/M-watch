@@ -3,6 +3,13 @@ name: Publish image & trigger ArgoCD
 on:
   push:
     branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "deploy/Dockerfile"
+      - "charts/**"
+      - ".github/workflows/publish.yml"
     tags: ["v*"]
   workflow_dispatch:
 
