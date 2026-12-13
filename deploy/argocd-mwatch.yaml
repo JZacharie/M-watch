@@ -1,0 +1,32 @@
+# A copier dans jo3/Applications/home/mwatch.yaml apres creation du repo GitHub JZacharie/M-watch.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mwatch
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/instance: 1-argo-jo3
+    joe3.org/area: home
+    joe3.org/family: Joseph
+    joe3.org/vision: k8s-app
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: mwatch
+    server: https://kubernetes.default.svc
+  project: home
+  source:
+    repoURL: https://github.com/JZacharie/M-watch.git
+    targetRevision: main
+    path: charts/mwatch
+    helm:
+      valueFiles:
+        - values-jo3.yaml
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

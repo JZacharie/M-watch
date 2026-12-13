@@ -1,0 +1,16 @@
+image:
+  repository: ghcr.io/jzacharie/mwatch
+  tag: latest
+  pullPolicy: Always
+
+podAnnotations:
+  mwatch.zacharie.org/image-publiee: "initial"
+
+env:
+  MWATCH_NUMBER: "+33688163956"
+  PORT: "8080"
+
+ingress:
+  enabled: true
+  className: traefik
+  host: mwatch.p.zacharie.org
