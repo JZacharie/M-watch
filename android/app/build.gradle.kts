@@ -43,4 +43,8 @@ dependencies {
     implementation("androidx.wear.compose:compose-foundation:1.4.1")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("androidx.wear.tiles:tiles:1.4.1")
+    implementation("androidx.wear.protolayout:protolayout:1.2.1")
+    implementation("androidx.wear.protolayout:protolayout-material:1.2.1")
+    implementation("com.google.guava:guava:33.3.1-android")
 }
