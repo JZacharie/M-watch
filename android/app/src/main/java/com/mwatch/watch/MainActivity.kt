@@ -167,17 +167,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun EmergencyScreen(onCallJoseph: () -> Unit, onCallBureau: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 14.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
+        // Moitié haute : appel URGENCE Joseph
         Button(
             onClick = onCallJoseph,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(58.dp),
+                .weight(1f),
+            shape = androidx.compose.ui.graphics.RectangleShape,
             colors = ButtonDefaults.buttonColors(
                 backgroundColor = Color(0xFFDC2626),
                 contentColor = Color.White
@@ -185,49 +184,45 @@ private fun EmergencyScreen(onCallJoseph: () -> Unit, onCallBureau: () -> Unit) 
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(top = 12.dp)
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.joseph_zacharie),
                     contentDescription = "Joseph Zacharie",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.Start) {
-                    Text("🚨 URGENCE", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("Joseph · 06 63 14 42 69", fontSize = 9.sp, color = Color(0xFFFEE2E2))
+                    Text("🚨 JOSEPH", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("06 63 14 42 69", fontSize = 10.sp, color = Color(0xFFFEE2E2))
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
+        // Moitié basse : appel Bureau
         Button(
             onClick = onCallBureau,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .weight(1f),
+            shape = androidx.compose.ui.graphics.RectangleShape,
             colors = ButtonDefaults.buttonColors(
                 backgroundColor = Color(0xFF2563EB),
                 contentColor = Color.White
             )
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("📞 BUREAU", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text("06 99 94 51 52", fontSize = 9.sp)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 14.dp)
+            ) {
+                Text("📞 BUREAU", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("06 99 94 51 52", fontSize = 11.sp, color = Color(0xFFDBEAFE))
             }
         }
-
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Décrochage auto : 4 sonneries",
-            color = Color(0xFF94A3B8),
-            fontSize = 9.sp,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
