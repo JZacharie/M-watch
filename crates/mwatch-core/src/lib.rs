@@ -2,8 +2,8 @@
 //! automatique sur liste blanche et modèles de géolocalisation partagés entre
 //! l'API serveur et l'application Wear OS.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 /// Numéro eSIM de la montre de référence (Free Mobile).
 pub const DEFAULT_WATCH_NUMBER: &str = "+33688163956";
@@ -115,8 +115,13 @@ pub struct LocationReport {
     pub source: String,
     #[serde(default = "default_watch_number")]
     pub watch_number: String,
-    #[serde(default = "Utc::now")]
-    pub recorded_at: DateTime<Utc>,
+    #[serde(default = "now_utc", with = "time::serde::rfc3339")]
+    pub recorded_at: OffsetDateTime,
+}
+
+/// Horodatage courant en UTC.
+pub fn now_utc() -> OffsetDateTime {
+    OffsetDateTime::now_utc()
 }
 
 fn default_source() -> String {
@@ -131,7 +136,8 @@ fn default_watch_number() -> String {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WatchPollResponse {
     pub locate_requested: bool,
-    pub requested_at: Option<DateTime<Utc>>,
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub requested_at: Option<OffsetDateTime>,
     pub policy: AutoAnswerPolicy,
 }
 
@@ -142,7 +148,8 @@ pub struct DashboardSnapshot {
     pub latest_location: Option<LocationReport>,
     pub history_count: usize,
     pub locate_requested: bool,
-    pub requested_at: Option<DateTime<Utc>>,
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub requested_at: Option<OffsetDateTime>,
     pub policy: AutoAnswerPolicy,
 }
 

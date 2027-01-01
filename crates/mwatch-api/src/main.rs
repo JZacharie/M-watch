@@ -10,11 +10,11 @@ use axum::{
     Json, Router,
 };
 use base64::Engine;
-use chrono::{DateTime, Utc};
 use mwatch_core::{
-    normalize_phone_number, AutoAnswerPolicy, DashboardSnapshot, LocationReport,
-    WatchPollResponse, DEFAULT_WATCH_NUMBER,
+    normalize_phone_number, AutoAnswerPolicy, DashboardSnapshot, LocationReport, WatchPollResponse,
+    DEFAULT_WATCH_NUMBER,
 };
+use time::OffsetDateTime;
 use tokio::sync::RwLock;
 use tower_http::cors::CorsLayer;
 use tracing::{info, warn};
@@ -26,7 +26,7 @@ struct AppState {
     api_token: Option<String>,
     basic_auth_header: Option<String>,
     locate_requested: bool,
-    requested_at: Option<DateTime<Utc>>,
+    requested_at: Option<OffsetDateTime>,
     history: VecDeque<LocationReport>,
     policy: AutoAnswerPolicy,
 }
@@ -48,8 +48,12 @@ async fn main() {
         .ok()
         .filter(|s| !s.trim().is_empty());
     let basic_auth_header = match (
-        std::env::var("MWATCH_AUTH_USER").ok().filter(|s| !s.is_empty()),
-        std::env::var("MWATCH_AUTH_PASS").ok().filter(|s| !s.is_empty()),
+        std::env::var("MWATCH_AUTH_USER")
+            .ok()
+            .filter(|s| !s.is_empty()),
+        std::env::var("MWATCH_AUTH_PASS")
+            .ok()
+            .filter(|s| !s.is_empty()),
     ) {
         (Some(user), Some(pass)) => {
             let encoded = base64::engine::general_purpose::STANDARD
@@ -76,7 +80,10 @@ async fn main() {
         .route("/api/location/history", get(get_location_history))
         .route("/api/location/request", post(request_location))
         .route("/api/config", get(get_config).put(update_config))
-        .route_layer(middleware::from_fn_with_state(state.clone(), require_basic_auth));
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            require_basic_auth,
+        ));
 
     let app = Router::new()
         .route("/healthz", get(healthz))
@@ -161,7 +168,7 @@ async fn post_location(
     }
 
     report.watch_number = normalize_phone_number(&report.watch_number);
-    report.recorded_at = Utc::now();
+    report.recorded_at = OffsetDateTime::now_utc();
     guard.locate_requested = false;
     guard.requested_at = None;
     if guard.history.len() >= MAX_HISTORY {
@@ -193,7 +200,7 @@ async fn get_location_history(State(state): State<SharedState>) -> Json<Vec<Loca
 async fn request_location(State(state): State<SharedState>) -> impl IntoResponse {
     let mut guard = state.write().await;
     guard.locate_requested = true;
-    guard.requested_at = Some(Utc::now());
+    guard.requested_at = Some(OffsetDateTime::now_utc());
     info!("On-demand location requested");
     Json(serde_json::json!({
         "locate_requested": true,
@@ -211,11 +218,14 @@ async fn poll_watch(State(state): State<SharedState>, headers: HeaderMap) -> imp
     }
     (
         StatusCode::OK,
-        Json(serde_json::to_value(WatchPollResponse {
-            locate_requested: guard.locate_requested,
-            requested_at: guard.requested_at,
-            policy: guard.policy.clone(),
-        }).unwrap()),
+        Json(
+            serde_json::to_value(WatchPollResponse {
+                locate_requested: guard.locate_requested,
+                requested_at: guard.requested_at,
+                policy: guard.policy.clone(),
+            })
+            .unwrap(),
+        ),
     )
 }
 
